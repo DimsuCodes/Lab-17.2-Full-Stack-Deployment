@@ -1,51 +1,56 @@
-<p align="center">
-  <img src="https://user-images.githubusercontent.com/14852491/64910580-cc163700-d70f-11e9-99ec-8c49095a8c3b.png" />
-  <br/>
-  the simplest MERN (MongoDB, Express, React and Node) setup
-</p>
+# Simple MERN Tasks: Full-Stack Deployment (Lab 17.2)
 
-## Why?
+A tiny MERN task app (forked from [jmsv/simple-mern](https://github.com/jmsv/simple-mern)) deployed on **Render**:
 
-While there are many MERN starters on the interwebs already, I've struggled to find a 'minimal viable' MERN app. Existing examples usually involve other libraries and tools such as Redux, React Router, Typescript, Docker etc. These are all great things, but add unnecessary complexity when you just want to start simple.
+- **Frontend (Static Site):** _add your Render static site URL here_
+- **Backend (Web Service):** _add your Render web service URL here_ (try `/api/health` and `/api/tasks`)
 
-This MERN starter, `simple-mern` aims to be the minimum you need to get started with the stack.
+The data lives in **MongoDB Atlas**.
 
-## Getting Started
+## What I changed so it could deploy
 
-### Development
+| Problem in the starter | Fix |
+|---|---|
+| The database was hardcoded to `mongodb://localhost` | `src/db.js` now reads `MONGODB_URI` from the environment (`dotenv`) |
+| The frontend and backend run on different Render URLs, so the browser blocked requests (CORS) | Added the `cors` middleware in `index.js` (`CLIENT_URL` sets the allowed site) |
+| React called `/api/tasks` with no server address | `client/src/api.js` reads `REACT_APP_API_URL`, and every fetch uses it |
+| `npm start` used `nodemon`, which isn't installed in production | `start` is now `node index.js`, and `dev` is `nodemon index.js` |
+| Old `react-scripts` 2 and `mongoose` 5 don't build or run well on new Node | Upgraded to `react-scripts` 5 and `mongoose` 8, and removed `body-parser` (now `express.json()`) |
 
-1. Install MongoDB and run on default port `27017`
-2. `npm install` in both root directory and `client` directory
-3. `npm start` in both root directory and `client` directory
-4. Head to [localhost:3000](http://localhost:3000) to see the 'My Tasks' app
-
-### Production
+## Run it locally
 
 ```bash
+# backend (root folder)
 npm install
-npm run build
-npm run start:prod
+cp .env.example .env    # then add your Atlas connection string
+npm run dev             # http://localhost:5000
+
+# frontend (second terminal)
+cd client
+npm install
+npm start               # http://localhost:3000 (uses the proxy to reach the backend)
 ```
 
-The production app will be running at [localhost:5000](http://localhost:5000/).
+## Deploy on Render
 
-## Extend `simple-mern`
+**Backend: Web Service**
+- Root directory: _(leave blank)_
+- Build command: `npm install`
+- Start command: `npm start`
+- Environment variables: `MONGODB_URI` = Atlas connection string, `CLIENT_URL` = the static site URL
 
-While this boilerplate was designed to be as minimal as possible, support for other tech could be added _in their own branches_.
+**Frontend: Static Site**
+- Root directory: `client`
+- Build command: `npm install && npm run build`
+- Publish directory: `build`
+- Environment variable: `REACT_APP_API_URL` = the backend URL (no slash at the end)
 
-### Current Extensions
+## API
 
-- [`with-axios`](https://github.com/jmsv/simple-mern/tree/with-axios): Replaces Axios with fetch - [@leonlafa](https://github.com/leonlafa)
-- [`with-react-router`](https://github.com/jmsv/simple-mern/tree/with-react-router): Adds React Router - [@leonlafa](https://github.com/leonlafa)
-- [`with-material-ui`](https://github.com/jmsv/simple-mern/tree/with-material-ui): Adds Material UI - [@leonlafa](https://github.com/leonlafa)
-- [`with-docker`](https://github.com/jmsv/simple-mern/tree/with-docker): Adds Docker & Docker Compose - [@alejandrotoga02](https://github.com/alejandrotoga02)
-- [`with-redux`](https://github.com/jmsv/simple-mern/tree/with-redux): Adds Redux for state management - [@rahulSinha-01](https://github.com/rahulSinha-01)
-
-### Ideas for Future Extensions
-
-- Replace JavaScript with TypeScript
-- Multi-user setup with social auth (e.g. Google, Facebook etc. login using Passport)
-- [Redux](https://redux.js.org) or [MobX](https://mobx.js.org) global state management for tasks
-- Static site generator using [GatsbyJS](https://www.gatsbyjs.org/) or [Next.js](https://nextjs.org/)
-
-If you'd like to add support for any of the above or something else, please open an [issue](https://github.com/jmsv/simple-mern/issues) letting me know, and I'll create a new branch to base the PR against.
+| Method | Route | What it does |
+|---|---|---|
+| GET | `/api/health` | Checks the server is up |
+| GET | `/api/tasks` | Lists all tasks |
+| POST | `/api/tasks/add` | Creates a task `{ "title": "..." }` |
+| POST | `/api/tasks/update/:id` | Marks done or not done `{ "done": true }` |
+| DELETE | `/api/tasks/delete/:id` | Deletes a task |

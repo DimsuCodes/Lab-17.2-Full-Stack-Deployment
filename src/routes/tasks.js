@@ -17,7 +17,7 @@ router.post('/add', (req, res) => {
 
   newTask.save()
     .then(task => res.json(task))
-    .catch(err => res.json(500, err));
+    .catch(err => res.status(500).json(err));
 });
 
 router.delete('/delete/:id', (req, res) => {
@@ -25,14 +25,14 @@ router.delete('/delete/:id', (req, res) => {
 
   Task.findByIdAndDelete(id)
     .then(task => res.json(task))
-    .catch(err => res.json(500, err));
+    .catch(err => res.status(500).json(err));
 });
 
 router.post('/update/:id', (req, res) => {
   const { done } = req.body;
-  Task.findByIdAndUpdate(req.params.id, { done })
+  Task.findByIdAndUpdate(req.params.id, { done }, { new: true })
     .then(task => res.json(task))
-    .catch(err => res.json(500, err));
+    .catch(err => res.status(500).json(err));
 });
 
 module.exports = router;
